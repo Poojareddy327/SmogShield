@@ -13,8 +13,18 @@ export interface AeroSettings {
   sensitivityMode: 'Maximum Protection (Vulnerable)' | 'Balanced' | 'Active Commuter';
 }
 
+const getInitialApiKey = (): string => {
+  if (typeof window !== 'undefined') {
+    const saved = localStorage.getItem('smogshield_gemini_api_key');
+    if (saved && saved.trim()) return saved.trim();
+  }
+  const envKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
+  if (envKey && typeof envKey === 'string' && envKey.trim()) return envKey.trim();
+  return '';
+};
+
 export const DEFAULT_AERO_SETTINGS: AeroSettings = {
-  geminiApiKey: '',
+  geminiApiKey: getInitialApiKey(),
   selectedModel: 'gemini-2.0-flash',
   sensitivityMode: 'Maximum Protection (Vulnerable)',
 };
@@ -28,6 +38,9 @@ export class AeroAIService {
 
   public updateSettings(newSettings: Partial<AeroSettings>) {
     this.settings = { ...this.settings, ...newSettings };
+    if (newSettings.geminiApiKey !== undefined && typeof window !== 'undefined') {
+      localStorage.setItem('smogshield_gemini_api_key', newSettings.geminiApiKey.trim());
+    }
   }
 
   public getSettings(): AeroSettings {
@@ -36,6 +49,35 @@ export class AeroAIService {
 
   public hasActiveGeminiKey(): boolean {
     return Boolean(this.settings.geminiApiKey && this.settings.geminiApiKey.trim().length > 10);
+  }
+
+  // Validate a Gemini API key with a ping
+  public async testGeminiKey(keyToTest?: string): Promise<{ success: boolean; message: string }> {
+    const key = (keyToTest || this.settings.geminiApiKey || '').trim();
+    if (!key) {
+      return { success: false, message: 'Please enter a valid Gemini API key.' };
+    }
+
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: 'Respond with the single word "READY"' }] }],
+          generationConfig: { maxOutputTokens: 5 },
+        }),
+      });
+
+      if (res.ok) {
+        return { success: true, message: 'Successfully connected to Google Gemini API!' };
+      }
+      const errData = await res.json().catch(() => ({}));
+      const errMsg = errData.error?.message || `HTTP ${res.status}`;
+      return { success: false, message: `Connection failed: ${errMsg}` };
+    } catch (err: any) {
+      return { success: false, message: `Network error: ${err.message || 'Unable to reach Google API'}` };
+    }
   }
 
   // Calculate personal and household impact metrics
@@ -215,7 +257,11 @@ With current AQI at **${location.currentAQI} (${location.level})** and active th
     profile: FamilyProfile,
     history: ChatMessage[]
   ): Promise<ChatMessage | null> {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${this.settings.selectedModel}:generateContent?key=${this.settings.geminiApiKey}`;
+    const modelsToTry = [
+      this.settings.selectedModel,
+      'gemini-2.0-flash',
+      'gemini-1.5-flash',
+    ].filter((m, i, arr) => arr.indexOf(m) === i);
 
     const systemPrompt = `You are SmogShield AI, a friendly, authoritative atmospheric health and clean air assistant for families and communities navigating severe winter smog.
 Current City: ${location.city}, ${location.country}
@@ -238,38 +284,45 @@ Format with clean markdown headings and bullet points.`;
       { role: 'user', parts: [{ text: question }] },
     ];
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents,
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 900,
-        },
-      }),
-    });
+    for (const model of modelsToTry) {
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${this.settings.geminiApiKey}`;
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents,
+            generationConfig: {
+              temperature: 0.3,
+              maxOutputTokens: 900,
+            },
+          }),
+        });
 
-    if (!response.ok) {
-      throw new Error(`Gemini API returned status ${response.status}`);
+        if (response.ok) {
+          const data = await response.json();
+          const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (responseText) {
+            return {
+              id: `msg-${Date.now()}`,
+              sender: 'assistant',
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              text: responseText,
+              evidenceTags: [`Google ${model} Live Reasoning`, 'Atmospheric Telemetry Synthesis'],
+              actionPills: [
+                'How to clean a DIY filter?',
+                'What symptoms show high smog exposure?',
+                'Can indoor plants remove PM2.5?',
+              ],
+            };
+          }
+        }
+      } catch (err) {
+        console.warn(`Model ${model} request failed:`, err);
+      }
     }
 
-    const data = await response.json();
-    const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!responseText) return null;
-
-    return {
-      id: `msg-${Date.now()}`,
-      sender: 'assistant',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      text: responseText,
-      evidenceTags: ['Gemini 2.0 Generative Reasoning', 'Live Environmental Synthesis'],
-      actionPills: [
-        'How to maintain my DIY air filter?',
-        'What symptoms indicate severe smog exposure?',
-        'Can indoor houseplants clean PM2.5?',
-      ],
-    };
+    return null;
   }
 }
 

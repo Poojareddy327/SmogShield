@@ -137,13 +137,13 @@ export class GeoAQIService {
     // Tier 3: Calculate nearest real city via Haversine Distance (100% reliable offline)
     const nearest = this.findNearestCity(lat, lon);
     return {
-      city: nearest.name,
+      city: nearest.city,
       country: nearest.country,
     };
   }
 
   // Haversine distance formula to find closest metropolitan hub
-  private static findNearestCity(lat: number, lon: number): { name: string; country: string } {
+  private static findNearestCity(lat: number, lon: number): { city: string; country: string } {
     let bestCity = KNOWN_CITIES[0];
     let shortestDist = Infinity;
 
@@ -165,7 +165,7 @@ export class GeoAQIService {
       }
     }
 
-    return { name: bestCity.name, country: bestCity.country };
+    return { city: bestCity.name, country: bestCity.country };
   }
 
   // Guess user city from browser timezone
