@@ -125,7 +125,7 @@ export const AeroHeader: React.FC<AeroHeaderProps> = ({
                 const found = locations.find(l => l.id === e.target.value);
                 if (found) onSelectLocation(found);
               }}
-              className="bg-slate-800 border border-slate-700 hover:border-slate-600 text-slate-200 text-xs sm:text-sm rounded-xl pl-8 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 transition appearance-none cursor-pointer max-w-[140px] sm:max-w-[210px] truncate"
+              className="bg-slate-800 border border-slate-700 hover:border-slate-600 text-slate-200 text-xs sm:text-sm rounded-xl pl-8 pr-7 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 transition appearance-none cursor-pointer max-w-[150px] sm:max-w-[230px] truncate font-medium"
             >
               {locations.map((loc) => (
                 <option key={loc.id} value={loc.id} className="bg-slate-800 text-white">
