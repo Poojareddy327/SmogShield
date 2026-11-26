@@ -6,22 +6,26 @@ import {
   Users,
   MessageSquare,
   Sliders,
+  GitCompare,
+  ShieldAlert,
 } from 'lucide-react';
 import { LOCATIONS, SAMPLE_PROFILES } from './data/airQualityData';
 import { FamilyProfile, LocationAQI } from './types/airQuality';
 import { aeroAIService } from './services/aeroAIService';
+import { AQIStandard } from './services/naqiService';
 import { AeroHeader } from './components/AeroHeader';
 import { AQIAlertBanner } from './components/AQIAlertBanner';
 import { DailyRoutineView } from './components/DailyRoutineView';
 import { IndoorHacksView } from './components/IndoorHacksView';
 import { ImpactCalculatorView } from './components/ImpactCalculatorView';
 import { RoomCADRSimulatorView } from './components/RoomCADRSimulatorView';
+import { CommuteCorridorView } from './components/CommuteCorridorView';
 import { CommunityShieldView } from './components/CommunityShieldView';
 import { AskSmogAssistant } from './components/AskSmogAssistant';
 import { FamilyProfileModal } from './components/FamilyProfileModal';
 import { AeroSettingsModal } from './components/AeroSettingsModal';
 
-type ActiveTab = 'routine' | 'hacks' | 'simulator' | 'impact' | 'community' | 'assistant';
+type ActiveTab = 'routine' | 'hacks' | 'simulator' | 'commute' | 'impact' | 'community' | 'assistant';
 
 export const App: React.FC = () => {
   const [locations, setLocations] = useState<LocationAQI[]>(LOCATIONS);
@@ -29,6 +33,7 @@ export const App: React.FC = () => {
   const [profiles, setProfiles] = useState<FamilyProfile[]>(SAMPLE_PROFILES);
   const [currentProfile, setCurrentProfile] = useState<FamilyProfile>(SAMPLE_PROFILES[0]);
   const [activeTab, setActiveTab] = useState<ActiveTab>('routine');
+  const [aqiStandard, setAqiStandard] = useState<AQIStandard>('CPCB_INDIA');
 
   // Active adopted routine swaps
   const [activeSwaps, setActiveSwaps] = useState<string[]>([
@@ -86,39 +91,48 @@ export const App: React.FC = () => {
       badgeColor: 'text-teal-400 bg-teal-500/10 border-teal-500/30',
     },
     {
+      id: 'commute' as ActiveTab,
+      label: 'Commute Corridor',
+      icon: GitCompare,
+      badge: 'Dual-Zone Air',
+      badgeColor: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+    },
+    {
       id: 'hacks' as ActiveTab,
       label: 'Indoor Air Hacks',
       icon: Wrench,
-      badge: 'DIY Filters',
+      badge: 'Corsi-Rosenthal',
+      badgeColor: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
     },
     {
       id: 'simulator' as ActiveTab,
-      label: 'Room CADR Simulator',
+      label: 'CADR Purifier',
       icon: Sliders,
-      badge: 'Decay Model',
-      badgeColor: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
+      badge: 'Physics Model',
+      badgeColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30',
     },
     {
       id: 'impact' as ActiveTab,
-      label: 'Impact & Cigarette Calculator',
+      label: 'My Impact & PDF',
       icon: TrendingDown,
-      badge: `${impact.cigaretteEquivalentsAvoided} Cigs Saved`,
-      badgeColor: 'text-rose-400 bg-rose-500/10 border-rose-500/30',
+      badge: `${impact.cigaretteEquivalentsAvoided} Cigs Spared`,
+      badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
     },
     {
       id: 'community' as ActiveTab,
-      label: 'Community Smog Shield',
+      label: 'Community Shield',
       icon: Users,
-      badge: 'Live Map',
     },
     {
       id: 'assistant' as ActiveTab,
-      label: 'Ask SmogShield (AI)',
+      label: 'Ask AI Copilot',
       icon: MessageSquare,
-      badge: 'AI Copilot',
-      badgeColor: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
+      badge: hasGeminiKey ? 'Gemini 2.0 Live' : 'Offline Eco-Engine',
+      badgeColor: hasGeminiKey
+        ? 'text-teal-300 bg-teal-500/20 border-teal-400/40'
+        : 'text-slate-400 bg-slate-800 border-slate-700',
     },
-  ], [activeSwaps.length, impact.cigaretteEquivalentsAvoided]);
+  ], [activeSwaps.length, impact.cigaretteEquivalentsAvoided, hasGeminiKey]);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-teal-600 selection:text-white">
@@ -137,7 +151,11 @@ export const App: React.FC = () => {
       />
 
       {/* 2. Winter Smog & Thermal Inversion Alert Banner */}
-      <AQIAlertBanner location={currentLocation} />
+      <AQIAlertBanner
+        location={currentLocation}
+        aqiStandard={aqiStandard}
+        onToggleStandard={setAqiStandard}
+      />
 
       {/* 3. Sub-Navigation Tab Bar */}
       <div className="border-b border-slate-800 bg-slate-900/60 sticky top-16 z-20 backdrop-blur-md">
@@ -190,6 +208,14 @@ export const App: React.FC = () => {
           />
         )}
 
+        {activeTab === 'commute' && (
+          <CommuteCorridorView
+            locations={locations}
+            currentLocation={currentLocation}
+            aqiStandard={aqiStandard}
+          />
+        )}
+
         {activeTab === 'hacks' && (
           <IndoorHacksView />
         )}
@@ -223,16 +249,28 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* 5. Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950 py-6 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-400">SmogShield AI</span>
-            <span>•</span>
-            <span>Empowering families & communities against winter smog</span>
+      {/* 5. Footer with CPCB / Health Advisory Disclaimer */}
+      <footer className="border-t border-slate-800/80 bg-slate-950 py-6 text-xs text-slate-500">
+        <div className="max-w-7xl mx-auto px-4 space-y-4">
+          <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-900/40 text-amber-300 text-xs flex items-start gap-3">
+            <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <span className="font-bold text-amber-200">Public Health Advisory Disclaimer:</span>
+              <p className="text-amber-300/80 leading-relaxed text-[11px]">
+                SmogShield AI provides environmental aerosol estimates, deterministic routine swaps, and educational lifestyle mitigation tips based on CPCB Indian NAQI standards and Open-Meteo telemetry. It is not professional clinical diagnosis equipment. Individuals with asthma, COPD, cardiovascular illness, or pregnancy should consult a certified healthcare practitioner during severe winter smog episodes.
+              </p>
+            </div>
           </div>
-          <div>
-            Built with atmospheric boundary layer science & Berkeley Earth health metrics. Educational clean air assistance.
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-slate-400">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-teal-400">SmogShield AI</span>
+              <span>•</span>
+              <span>Clean-Air Resilience for Families & Communities</span>
+            </div>
+            <div className="text-[11px]">
+              Data Standards: CPCB Indian NAQI • Open-Meteo Atmospheric Telemetry • Berkeley Earth Cigarette Formulation
+            </div>
           </div>
         </div>
       </footer>

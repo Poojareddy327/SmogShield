@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Clock,
   Car,
@@ -12,6 +12,10 @@ import {
   Sparkles,
   Layers,
   ShieldCheck,
+  Calendar,
+  Moon,
+  Share2,
+  Check,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { DailyRoutineItem, FamilyProfile, LocationAQI } from '../types/airQuality';
@@ -33,6 +37,9 @@ export const DailyRoutineView: React.FC<DailyRoutineViewProps> = ({
   onToggleSwap,
   onNavigateToHacks,
 }) => {
+  const [forecastDay, setForecastDay] = useState<'today' | 'tomorrow'>('today');
+  const [copiedBulletin, setCopiedBulletin] = useState(false);
+
   const handleToggle = (id: string) => {
     onToggleSwap(id);
     if (!activeSwaps.includes(id)) {
@@ -43,6 +50,25 @@ export const DailyRoutineView: React.FC<DailyRoutineViewProps> = ({
         colors: ['#0d9488', '#10b981', '#38bdf8'],
       });
     }
+  };
+
+  const handleCopyWhatsAppBulletin = () => {
+    const text = `🚨 *SmogShield Daily Clean-Air Alert (${location.city})* 🌫️
+📅 *Forecast*: ${forecastDay === 'today' ? 'Today' : 'Tomorrow'}
+📊 *Air Quality Level*: ${location.currentAQI} AQI (${location.level})
+🌡️ *Thermal Inversion*: ${location.thermalInversionActive ? 'ACTIVE (Ground cold pool trapping smoke)' : 'Moderate dispersion'}
+
+⚠️ *Tonight's Action Protocol*:
+1. 🚪 Seal drafty balcony door bottoms with a damp cloth or draft stopper.
+2. 👶 Keep toddlers & asthmatic family members strictly indoors from 6:00 AM - 10:30 AM.
+3. 🪟 *Safe Ventilation Window*: Only open windows between 12:30 PM - 3:00 PM when solar heating lifts the smog ceiling!
+4. 🚗 Set car AC strictly to *Internal Recirculation* during morning commute.
+
+Generated via SmogShield AI: https://github.com/Poojareddy327/SmogShield`;
+
+    navigator.clipboard.writeText(text);
+    setCopiedBulletin(true);
+    setTimeout(() => setCopiedBulletin(false), 2500);
   };
 
   const getCategoryIcon = (category: DailyRoutineItem['category']) => {
@@ -60,8 +86,48 @@ export const DailyRoutineView: React.FC<DailyRoutineViewProps> = ({
     }
   };
 
+  // Simulate tomorrow's atmospheric variation (+8% morning inversion)
+  const displayedForecast = location.hourlyForecast.map(item => {
+    if (forecastDay === 'tomorrow') {
+      const isMorning = item.hour.includes('AM') && (item.hour.startsWith('06') || item.hour.startsWith('09'));
+      const adjustedAqi = Math.round(isMorning ? item.aqi * 1.12 : item.aqi * 0.95);
+      return {
+        ...item,
+        aqi: adjustedAqi,
+      };
+    }
+    return item;
+  });
+
   return (
     <div className="space-y-6">
+      {/* Tonight's Prep Alert Callout */}
+      <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-950 border border-amber-500/30 text-slate-200 flex items-start gap-3.5">
+        <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
+          <Moon className="w-4 h-4" />
+        </div>
+        <div className="flex-1 space-y-1">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              Tonight's Smog Defense Prep
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 font-semibold lowercase">
+                action tonight
+              </span>
+            </h4>
+            <button
+              onClick={handleCopyWhatsAppBulletin}
+              className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 flex items-center gap-1 transition"
+            >
+              {copiedBulletin ? <Check className="w-3 h-3 text-emerald-400" /> : <Share2 className="w-3 h-3" />}
+              <span>{copiedBulletin ? 'Copied WhatsApp Bulletin!' : 'Copy WhatsApp Alert'}</span>
+            </button>
+          </div>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Surface radiation cooling triggers a dense cold pool between <strong>6:00 AM – 9:30 AM</strong> tomorrow. Place draft stoppers at bedroom door bottoms tonight, keep purifiers on low continuous speed, and prepare school N95 masks now.
+          </p>
+        </div>
+      </div>
+
       {/* Hourly Inversion Curve & Activity Safe Bar */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
@@ -79,22 +145,49 @@ export const DailyRoutineView: React.FC<DailyRoutineViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs bg-slate-950 p-2 rounded-xl border border-slate-800">
-            <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              Window Airing Window (12 PM – 3 PM)
-            </span>
-            <span className="text-slate-600">|</span>
-            <span className="flex items-center gap-1.5 text-rose-400 font-medium">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-              Hazardous Cold Pool (6 AM – 10 AM)
-            </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Today vs Tomorrow Switcher */}
+            <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+              <button
+                onClick={() => setForecastDay('today')}
+                className={`px-3 py-1 rounded-lg font-semibold transition ${
+                  forecastDay === 'today'
+                    ? 'bg-teal-500 text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Today
+              </button>
+              <button
+                onClick={() => setForecastDay('tomorrow')}
+                className={`px-3 py-1 rounded-lg font-semibold transition flex items-center gap-1 ${
+                  forecastDay === 'tomorrow'
+                    ? 'bg-teal-500 text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Calendar className="w-3 h-3" />
+                Tomorrow (48h)
+              </button>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-2 text-xs bg-slate-950 p-2 rounded-xl border border-slate-800">
+              <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                Window Airing (12 PM – 3 PM)
+              </span>
+              <span className="text-slate-600">|</span>
+              <span className="flex items-center gap-1.5 text-rose-400 font-medium">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                Cold Pool Trap (6 AM – 10 AM)
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Hourly Timeline Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-          {location.hourlyForecast.map((hourItem, idx) => {
+          {displayedForecast.map((hourItem, idx) => {
             const isWindowSafe = hourItem.recommendedActivity === 'Window Airing Safe';
             const isStrictlyIndoors = hourItem.recommendedActivity === 'Strictly Indoors';
 
