@@ -29,7 +29,7 @@ export const AskSmogAssistant: React.FC<AskSmogAssistantProps> = ({
       id: 'welcome',
       sender: 'assistant',
       timestamp: 'Just now',
-      text: `Hello! I am **SmogShield AI**, your clean air copilot for **${location.city}** (Current AQI: **${location.currentAQI}**).
+      text: `Hello! I am SmogShield AI, your clean air copilot for ${location.city} (Current AQI: ${location.currentAQI}).
 
 Ask me anything about low-emission commutes, building a DIY Corsi-Rosenthal air filter, safe window airing times, mask fit tests for children, or protecting vulnerable family members.`,
       actionPills: [

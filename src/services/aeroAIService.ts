@@ -80,6 +80,17 @@ export class AeroAIService {
     }
   }
 
+  // Format response cleanly: remove raw markdown asterisks, hashes, and stars so it reads like a clean, polished assistant
+  private cleanOutputText(rawText: string): string {
+    return rawText
+      .replace(/\*\*(.*?)\*\*/g, '$1') // remove **bold**
+      .replace(/\*(.*?)\*/g, '$1')     // remove *italic*
+      .replace(/#{1,6}\s+/g, '')       // remove ### headings
+      .replace(/^\s*\*\s+/gm, '• ')    // turn * bullet points into clean • bullets
+      .replace(/^\s*-\s+/gm, '• ')     // turn - bullet points into clean • bullets
+      .trim();
+  }
+
   // Calculate personal and household impact metrics
   public calculateImpact(
     routineSwapsActive: string[],
@@ -244,7 +255,7 @@ With current AQI at **${location.currentAQI} (${location.level})** and active th
       id: `msg-${Date.now()}`,
       sender: 'assistant',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      text,
+      text: this.cleanOutputText(text),
       evidenceTags,
       actionPills,
     };
@@ -263,17 +274,16 @@ With current AQI at **${location.currentAQI} (${location.level})** and active th
       'gemini-1.5-flash',
     ].filter((m, i, arr) => arr.indexOf(m) === i);
 
-    const systemPrompt = `You are SmogShield AI, a friendly, authoritative atmospheric health and clean air assistant for families and communities navigating severe winter smog.
-Current City: ${location.city}, ${location.country}
+    const systemPrompt = `You are SmogShield AI, an intelligent, focused clean-air and winter smog health assistant.
+User City: ${location.city}, ${location.country}
 Current AQI: ${location.currentAQI} (${location.level})
-PM2.5: ${location.pollutants.pm25} µg/m³, Thermal Inversion: ${location.thermalInversionActive ? 'ACTIVE' : 'INACTIVE'}
-Family Profile: ${profile.name} (${profile.members.length} members, Home: ${profile.homeType}, Commute: ${profile.commuteMode})
+PM2.5: ${location.pollutants.pm25} µg/m³, Inversion: ${location.thermalInversionActive ? 'ACTIVE' : 'INACTIVE'}
+Household: ${profile.name} (${profile.members.length} members, Home: ${profile.homeType}, Commute: ${profile.commuteMode})
 
-Instructions:
-1. Provide actionable, science-backed guidance (DIY Corsi-Rosenthal filters, N95 mask sealing, avoiding morning inversion hours, wet mopping, induction swaps).
-2. Quantify health impacts clearly (e.g. cigarette equivalents avoided where 22 µg/m³ PM2.5 = 1 cigarette).
-3. Be compassionate, protective of vulnerable family members (asthmatics, infants, elderly), and practical for families on a budget.
-Format with clean markdown headings and bullet points.`;
+CRITICAL FORMATTING & CONTENT RULES:
+1. DIRECT ANSWER: Answer ONLY what the user asks. Do not give generic greetings, off-topic preambles, or unasked summaries. Be precise, practical, and direct.
+2. NO ASTERISKS OR HASH MARKS: Do NOT use markdown asterisks (no "**bold**", no "*italic*") and no hash symbols (no "###"). Output pure, clean text. Use clean bullet points with "• " or numbered lists "1. ", "2. ".
+3. SCIENTIFIC & ACCURATE: Ground all advice in aerosol physics, CPCB Indian NAQI / WHO guidelines, and Berkeley Earth impact metrics.`;
 
     const contents = [
       { role: 'user', parts: [{ text: systemPrompt }] },
@@ -281,7 +291,7 @@ Format with clean markdown headings and bullet points.`;
         role: h.sender === 'user' ? 'user' : 'model',
         parts: [{ text: h.text }],
       })),
-      { role: 'user', parts: [{ text: question }] },
+      { role: 'user', parts: [{ text: `Answer this specific question directly without asterisks or stars: "${question}"` }] },
     ];
 
     for (const model of modelsToTry) {
@@ -293,7 +303,7 @@ Format with clean markdown headings and bullet points.`;
           body: JSON.stringify({
             contents,
             generationConfig: {
-              temperature: 0.3,
+              temperature: 0.2,
               maxOutputTokens: 900,
             },
           }),
@@ -307,12 +317,12 @@ Format with clean markdown headings and bullet points.`;
               id: `msg-${Date.now()}`,
               sender: 'assistant',
               timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              text: responseText,
-              evidenceTags: [`Google ${model} Live Reasoning`, 'Atmospheric Telemetry Synthesis'],
+              text: this.cleanOutputText(responseText),
+              evidenceTags: [`Google ${model} Live Reasoning`, 'Direct Query Focus'],
               actionPills: [
-                'How to clean a DIY filter?',
-                'What symptoms show high smog exposure?',
-                'Can indoor plants remove PM2.5?',
+                'How to build a Corsi-Rosenthal filter?',
+                'Which mask works best for PM2.5?',
+                'When can I safely open windows today?',
               ],
             };
           }
