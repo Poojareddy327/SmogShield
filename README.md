@@ -2,6 +2,7 @@
 
 > **A GenAI-powered environmental health assistant helping families and urban communities navigate severe winter smog, radiation inversions, and hazardous particulate pollution (PM2.5 / PM10) through low-emission routines, DIY indoor air quality engineering, and quantified exposure mitigation.**
 
+[![Live Web Application](https://img.shields.io/badge/Live_Demo-smog--shield--itat.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://smog-shield-itat.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](https://opensource.org/licenses/MIT)
 [![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7+-3178C6?logo=typescript)](https://www.typescriptlang.org/)
@@ -11,23 +12,33 @@
 
 ---
 
+## 🌐 Live Production Deployment
+
+| Environment | URL | Status |
+| :--- | :--- | :---: |
+| **Production Web App** | **[https://smog-shield-itat.vercel.app/](https://smog-shield-itat.vercel.app/)** | 🟢 Live & Operational |
+| **GitHub Repository** | **[https://github.com/Poojareddy327/SmogShield](https://github.com/Poojareddy327/SmogShield)** | 🟢 Main Branch |
+
+---
+
 ## 📑 Table of Contents
 1. [The Crisis: Winter Thermal Inversions & Toxic Smog](#-the-crisis-winter-thermal-inversions--toxic-smog)
 2. [Scientific Research & Mathematical Formulations](#-scientific-research--mathematical-formulations)
    - [The Atmospheric Boundary Layer & Thermal Inversion Mechanics](#1-the-atmospheric-boundary-layer--thermal-inversion-mechanics)
-   - [Berkeley Earth Cigarette Equivalence Formulation](#2-berkeley-earth-cigarette-equivalence-formulation)
-   - [Aerosol Physics: CADR, ACH & 60-Minute Decay Modeling](#3-aerosol-physics-cadr-ach--60-minute-decay-modeling)
+   - [Official CPCB Indian NAQI Formulation](#2-official-cpcb-indian-naqi-formulation)
+   - [Berkeley Earth Cigarette Equivalence Formulation](#3-berkeley-earth-cigarette-equivalence-formulation)
+   - [Aerosol Physics: CADR, ACH & 60-Minute Decay Modeling](#4-aerosol-physics-cadr-ach--60-minute-decay-modeling)
 3. [Key Architecture & Core Features](#-key-architecture--core-features)
-   - [Low-Emission Daily Routine Planner (Synchronized with Inversions)](#1-low-emission-daily-routine-planner)
-   - [Indoor Air Quality (IAQ) Hacks & DIY Engineering](#2-indoor-air-quality-iaq-hacks--diy-engineering)
-   - [Interactive Room CADR & Toddler Safe-Sleeping Simulator](#3-interactive-room-cadr--toddler-safe-sleeping-simulator)
-   - [Household Impact Analytics & 1-Click Printable PDF Action Plan](#4-household-impact-analytics--1-click-printable-pdf-plan)
-   - [Live Geolocation Engine (3-Tier High-Availability Architecture)](#5-live-geolocation-engine-3-tier-architecture)
+   - [Low-Emission Daily Routine Planner & 48h Inversion Window](#1-low-emission-daily-routine-planner--48h-forecast)
+   - [Commute Smog Corridor Comparison (Home vs. Work/School)](#2-commute-smog-corridor-comparison)
+   - [Indoor Air Quality (IAQ) Hacks & DIY Engineering](#3-indoor-air-quality-iaq-hacks--diy-engineering)
+   - [Interactive Room CADR & Toddler Safe-Sleeping Simulator](#4-interactive-room-cadr--toddler-safe-sleeping-simulator)
+   - [Household Impact Analytics & 1-Click Printable PDF Plan](#5-household-impact-analytics--1-click-printable-pdf-plan)
    - [Community Smog Shield & Clean Air Haven Network](#6-community-smog-shield--clean-air-haven-network)
-   - [Dual-Intelligence AI Copilot (Google Gemini 2.0 + Offline Heuristics)](#7-dual-intelligence-ai-copilot)
+   - [Dual-Intelligence AI Copilot (Google Gemini 2.0 Flash)](#7-dual-intelligence-ai-copilot)
 4. [Technology Stack](#-technology-stack)
 5. [Data Sources & Privacy Guarantee](#-data-sources--privacy-guarantee)
-6. [Getting Started (Local Development & Deployment)](#-getting-started)
+6. [Getting Started (Local Development)](#-getting-started)
 7. [Environment Variables](#-environment-variables)
 8. [License & Acknowledgments](#-license--acknowledgments)
 
@@ -62,7 +73,17 @@ SmogShield AI integrates peer-reviewed atmospheric research and aerosol physics:
 
 ---
 
-### 2. Berkeley Earth Cigarette Equivalence Formulation
+### 2. Official CPCB Indian NAQI Formulation
+SmogShield dynamically calculates official Central Pollution Control Board (CPCB) National Air Quality Index sub-indices:
+
+$$I_p = \frac{I_{\text{high}} - I_{\text{low}}}{C_{\text{high}} - C_{\text{low}}} \times (C_p - C_{\text{low}}) + I_{\text{low}}$$
+
+* Supports full 6-tier classification: **Good (0–50)**, **Satisfactory (51–100)**, **Moderate (101–200)**, **Poor (201–300)**, **Very Poor (301–400)**, and **Severe (401–500)**.
+* Includes an instant toggle between **🇮🇳 CPCB NAQI** and **🌐 US EPA AQI** in the live telemetry banner.
+
+---
+
+### 3. Berkeley Earth Cigarette Equivalence Formulation
 To convey particulate toxicity intuitively without abstract $\mu g/m^3$ numbers, SmogShield incorporates the peer-reviewed **Berkeley Earth particulate-to-cigarette model** (Muller & Rohde, 2015):
 
 $$\text{Cigarettes per Day} = \frac{\text{Daily } PM_{2.5} \text{ Exposure } (\mu g/m^3)}{22\,\mu g/m^3}$$
@@ -72,7 +93,7 @@ $$\text{Cigarettes per Day} = \frac{\text{Daily } PM_{2.5} \text{ Exposure } (\m
 
 ---
 
-### 3. Aerosol Physics: CADR, ACH & 60-Minute Decay Modeling
+### 4. Aerosol Physics: CADR, ACH & 60-Minute Decay Modeling
 The app's CADR Purifier Simulator calculates real-time room decontamination based on physical air changes and first-order exponential particulate decay:
 
 #### Room Volume
@@ -102,66 +123,69 @@ where the decay constant $k = \frac{\text{CADR} + \text{Natural Deposition Rate}
 ```
 +---------------------------------------------------------------------------------------+
 |                                    SMOGSHIELD AI                                      |
+|                        https://smog-shield-itat.vercel.app/                           |
 +---------------------------------------------------------------------------------------+
            |                                                |
   [Client-Side Sensor Telemetry]                 [AI & Aerosol Reasoning Engine]
-  - HTML5 Geolocation API (Lat / Lon)            - Berkeley Earth Impact Formulation
-  - 3-Tier Geo-Coder (BigDataCloud + Haversine)  - Room CADR Aerosol Physics Engine
-  - Live Open-Meteo Air Quality Telemetry API    - Dual Gemini 2.0 Flash + Offline Engine
+  - HTML5 Geolocation API (Lat / Lon)            - CPCB Indian NAQI / US EPA Sub-indices
+  - 3-Tier Geo-Coder (BigDataCloud + Haversine)  - Berkeley Earth Impact Formulation
+  - Live Open-Meteo Air Quality Telemetry API    - Room CADR Aerosol Physics Engine
+  - 48h Sliding Window Inversion Model           - Dual Gemini 2.0 Flash + Offline Engine
            |                                                |
            +-----------------------+------------------------+
                                    |
             [User Experience & Public Health Action Modules]
-            - 24h Thermal Inversion Daily Routine Planner
+            - 24h & 48h Thermal Inversion Daily Routine Planner (Today / Tomorrow)
+            - Commute Smog Corridor Comparison (Home vs. Work/School Delta)
             - DIY Corsi-Rosenthal IAQ Hacks & Zero-Cost Swaps
             - Room CADR Purifier & Toddler Sleeping Simulator
             - Quantified Exposure Calculator (Cigarettes Avoided)
             - 1-Click Printable PDF Winter Smog Defense Plan
+            - 1-Click WhatsApp Clean Air Community & Society Bulletin
             - Community Smoke & Burning Incident Reporter
 +---------------------------------------------------------------------------------------+
 ```
 
-### 1. Low-Emission Daily Routine Planner
+### 1. Low-Emission Daily Routine Planner & 48h Forecast
 - **Synchronized with Thermal Inversion**: Displays real-time local inversion phase curves alongside a 24-hour timeline.
-- **Scientifically-Backed Swaps**:
-  - *Morning Commute*: Shift departure 30 minutes, switch to subway/metro, or activate vehicle *Internal Recirculation* (reduces cabin $PM_{2.5}$ by up to 80%).
-  - *Exercise Timing*: Reposition outdoor runs to 13:00–15:00 or switch to indoor filtered routines during peak surface pool trapping.
-  - *Cooking Procedures*: Switch from open flame to induction, and initiate range hoods 2 minutes *before* heating oil to avoid $600\text{--}900\,\mu g/m^3$ indoor cooking spikes.
-  - *Evening Sanctuary*: Seal door thresholds with draft snakes and run bedroom air purifiers on low continuous speed.
+- **48h Today / Tomorrow Toggle**: Plan morning commutes and school runs the night before.
+- **Tonight's Smog Prep Card**: Night-before protocol (door threshold sealing, purifier low-speed configuration, mask preparation).
+- **1-Click WhatsApp Alert**: Export beautifully formatted advisory text directly to apartment RWAs, school carpools, and family chats.
 
-### 2. Indoor Air Quality (IAQ) Hacks & DIY Engineering
+### 2. Commute Smog Corridor Comparison
+- **Dual-Zone Telemetry**: Compare air quality between your **Home Sanctuary** and **Office / School**.
+- **Inversion Delta**: Calculates route exposure differences and recommends transit shielding:
+  - *Subway / Metro*: Cuts intake by ~75%.
+  - *Car (AC Recirculation ON)*: Blocks ~80% of vehicular exhaust.
+  - *Two-Wheeler (N95 Mask)*: -95% filtered particulate intake.
+
+### 3. Indoor Air Quality (IAQ) Hacks & DIY Engineering
 - **Corsi-Rosenthal Box Blueprint**: Complete assembly walkthrough for building a 520 CFM air purifier for under $50 using 4x MERV-13 furnace filters and a 20-inch box fan.
 - **The 1:00 PM Ventilation Rule**: Explains why early morning ventilation invites hazardous pollution indoors, and provides instructions for safe 15-minute cross-ventilation during boundary layer lifting.
 - **Wet Mopping vs. Dry Sweeping**: Scientific comparison highlighting how broom sweeping resuspends toxic heavy metals, while damp microfiber mopping encapsulates particulate matter.
 - **Zero Indoor Combustion Protocol**: Details why scented candles, mosquito coils, and incense sticks generate particulate spikes equivalent to burning 2–4 cigarettes in an enclosed space.
 
-### 3. Interactive Room CADR & Toddler Safe-Sleeping Simulator
+### 4. Interactive Room CADR & Toddler Safe-Sleeping Simulator
 - **Live Room Dimension Sliders**: Real-time room volume calculations in square feet and cubic feet.
 - **Comparative Filter Benchmarks**: Directly pits the DIY Corsi-Rosenthal Box against commercial HEPA air cleaners.
 - **Real-Time Decay Curve**: Renders particulate drop-off from 0 to 60 minutes, displaying steady-state $PM_{2.5}$ levels and an indicator for toddler safe-sleeping conditions.
 
-### 4. Household Impact Analytics & 1-Click Printable PDF Plan
+### 5. Household Impact Analytics & 1-Click Printable PDF Plan
 - **Berkeley Earth Equivalents Avoided**: Displays the real-time count of cigarette particulate equivalents spared from family lungs.
 - **Averted Healthcare Costs**: Estimates savings on outpatient pulmonology visits, bronchodilators, and corticosteroids.
 - **Printable A4 Smog Defense Plan**: Browser-side PDF generation (`jspdf`) compiling family emergency protocols, safe ventilation schedules, and medical contacts for refrigerator display.
-
-### 5. Live Geolocation Engine (3-Tier Architecture)
-Ensures 100% geolocation availability worldwide without API failures or rate limits:
-- **Tier 1 (Sub-second Reverse Geocoding)**: Resolves exact city and neighborhood names via client-side BigDataCloud reverse geocoding.
-- **Tier 2 (OpenStreetMap Nominatim Fallback)**: Secondary fallback for regional administrative districts.
-- **Tier 3 (Offline Haversine Great-Circle Mapper)**: 35+ metropolitan coordinate centroids calculated offline with zero network dependency.
-- **Open-Meteo Integration**: Fetches real-time hourly $PM_{2.5}$, $PM_{10}$, $NO_2$, ozone, and European AQI index without requiring proxy keys.
 
 ### 6. Community Smog Shield & Clean Air Haven Network
 - **Crowdsourced Smoke Reporter**: Neighborhood reporting for open trash burning, plastic fires, crop residue smoke, and construction dust plumes with GPS coordinates and multi-citizen verification.
 - **Clean Air Haven Directory**: Catalog of public municipal libraries, underground metro stations, and civic buildings equipped with central filtration, offering refuge for families without home purifiers.
 
-### 7. Dual-Intelligence AI Copilot
-- **Offline Atmospheric Engine**: Built-in instant response system answering mask ratings (N95 vs surgical vs cloth), vulnerability thresholds, filter maintenance, and child protection strategies.
+### 7. Dual-Intelligence AI Copilot (Google Gemini 2.0 Flash)
+- **Direct Query Answering**: Delivers clean, symbol-free responses with zero asterisks, markdown hashes, or off-topic preambles.
 - **Google Gemini API Integration**: Direct client-side connection to Google Gemini 2.0 Flash and 1.5 Flash:
   - Multi-model automatic fallback.
   - In-app key validation and ping testing.
   - Browser-persisted API key storage with zero server-side leaks.
+- **Offline Atmospheric Engine**: Built-in instant response fallback answering mask ratings, vulnerability thresholds, and child protection strategies.
 
 ---
 
@@ -169,6 +193,7 @@ Ensures 100% geolocation availability worldwide without API failures or rate lim
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
+| **Hosting & Deployment** | Vercel Global Edge CDN | Ultra-fast SSL delivery at [smog-shield-itat.vercel.app](https://smog-shield-itat.vercel.app/) |
 | **Frontend Framework** | React 19 + TypeScript | Type-safe declarative UI components |
 | **Build Tool** | Vite 8 + Rolldown | Sub-second Hot Module Replacement (HMR) & production bundling |
 | **Styling** | Tailwind CSS v4 | High-performance atomic CSS engine |
@@ -191,10 +216,6 @@ Ensures 100% geolocation availability worldwide without API failures or rate lim
 
 ## 🚀 Getting Started
 
-### Prerequisites
-- Node.js `v18.0.0` or higher
-- npm `v9.0.0` or higher
-
 ### Local Development Setup
 
 ```bash
@@ -206,10 +227,8 @@ cd SmogShield
 npm install
 
 # 3. (Optional) Configure Gemini API Key
-# Copy the example environment file
 cp .env.example .env
-# Edit .env and paste your API key:
-# VITE_GEMINI_API_KEY=AIzaSyYourKeyHere
+# Edit .env: VITE_GEMINI_API_KEY=AIzaSyYourKeyHere
 
 # 4. Run verification tests
 npm test
@@ -219,23 +238,6 @@ npm run dev
 ```
 
 Visit `http://localhost:5173` in your browser.
-
----
-
-## 🌐 Deployment
-
-### Deploy on Vercel (1-Click)
-1. Push your repository to GitHub.
-2. Go to [vercel.com/new](https://vercel.com/new) and import `SmogShield`.
-3. Add the environment variable:
-   - `VITE_GEMINI_API_KEY` = `your-gemini-api-key`
-4. Click **Deploy**.
-
-### Deploy on Netlify
-1. Connect your repository at [app.netlify.com](https://app.netlify.com).
-2. The included `netlify.toml` automatically configures `build = "npm run build"` and `publish = "dist"`.
-3. Set `VITE_GEMINI_API_KEY` in Netlify Site Settings > Environment Variables.
-4. Click **Deploy Site**.
 
 ---
 
@@ -250,13 +252,15 @@ Visit `http://localhost:5173` in your browser.
 ## 📄 References & Scientific Acknowledgments
 
 1. **Muller, R. A., & Rohde, R. (2015)**. *Air Pollution and Cigarette Equivalence*. Berkeley Earth.
-2. **Corsi, R., & Rosenthal, J. (2020)**. *The Corsi-Rosenthal Box: Low-Cost, DIY Indoor Air Filtration for Aerosol Reduction*. UC Davis College of Engineering.
-3. **World Health Organization (WHO)**. *Global Air Quality Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon Monoxide*.
-4. **U.S. Environmental Protection Agency (EPA)**. *Indoor Air Quality in Homes and the Clean Air Act Guidance on Inversion Layers*.
-5. **Open-Meteo Project**. *Free Open-Source Weather & Air Quality API*.
+2. **Central Pollution Control Board (CPCB)**. *National Air Quality Index (NAQI) Technical Guidelines & Breakpoint Standards*. Ministry of Environment, Forest and Climate Change, Govt. of India.
+3. **Corsi, R., & Rosenthal, J. (2020)**. *The Corsi-Rosenthal Box: Low-Cost, DIY Indoor Air Filtration for Aerosol Reduction*. UC Davis College of Engineering.
+4. **World Health Organization (WHO)**. *Global Air Quality Guidelines: Particulate Matter (PM2.5 and PM10), Ozone, Nitrogen Dioxide, Sulfur Dioxide and Carbon Monoxide*.
+5. **U.S. Environmental Protection Agency (EPA)**. *Indoor Air Quality in Homes and the Clean Air Act Guidance on Inversion Layers*.
+6. **Open-Meteo Project**. *Free Open-Source Weather & Air Quality API*.
 
 ---
 
 <p align="center">
-  <b>SmogShield AI</b> — Engineered to keep families, children, and communities breathing safe air during severe winter smog.
+  <b>SmogShield AI</b> — Engineered to keep families, children, and communities breathing safe air during severe winter smog.<br/>
+  🌐 <a href="https://smog-shield-itat.vercel.app/">https://smog-shield-itat.vercel.app/</a>
 </p>
