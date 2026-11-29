@@ -61,9 +61,10 @@ export const AeroHeader: React.FC<AeroHeaderProps> = ({
 
       onAddLiveLocation(liveLoc);
       onSelectLocation(liveLoc);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('Geolocation error:', err);
-      setLocatingError(err.message || 'Location unavailable');
+      const msg = err instanceof Error ? err.message : 'Location unavailable';
+      setLocatingError(msg);
       setTimeout(() => setLocatingError(null), 4000);
     } finally {
       setIsLocating(false);

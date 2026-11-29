@@ -75,8 +75,9 @@ export class AeroAIService {
       const errData = await res.json().catch(() => ({}));
       const errMsg = errData.error?.message || `HTTP ${res.status}`;
       return { success: false, message: `Connection failed: ${errMsg}` };
-    } catch (err: any) {
-      return { success: false, message: `Network error: ${err.message || 'Unable to reach Google API'}` };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to reach Google API';
+      return { success: false, message: `Network error: ${msg}` };
     }
   }
 
